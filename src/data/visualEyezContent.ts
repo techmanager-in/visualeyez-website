@@ -308,7 +308,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'g5',
-    src: IMAGES.sports,
+    src: IMAGES.sportsVision,
     title: 'Sports Vision & Dynamic Reaction',
     category: 'clinical-care',
     categoryLabel: 'Clinical Care & Labs',
@@ -403,7 +403,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     readTime: '6 min read',
     publishedDate: 'November 2026',
     author: 'Dr. Rajeev Prasad, MC.Optom · FLVPEI',
-    image: IMAGES.neuro,
+    image: IMAGES.lazyEye,
     excerpt:
       'Patching forces the weaker eye to work alone—but modern dichoptic VR and binocular training teach both eyes to cooperate for lasting 3D depth perception.',
     keyTakeaways: [

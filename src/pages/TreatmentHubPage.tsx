@@ -111,7 +111,7 @@ export function TreatmentHubPage({
                     src={program.image}
                     alt={program.imageAlt || program.title}
                     fallbackTitle={program.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
               </div>

@@ -248,10 +248,10 @@ export function HomePage({
           <div className="overflow-hidden rounded-2xl border border-ve-border bg-ve-navy text-white ve-card-shadow grid grid-cols-1 md:grid-cols-12 items-center">
             <div className="md:col-span-4 h-36 md:h-full overflow-hidden">
               <ResilientImage
-                src={IMAGES.sports}
+                src={IMAGES.sportsVision}
                 alt="Visual Eyez India functional vision screening"
                 fallbackTitle="Visual Eyez Assessment"
-                className="h-full w-full object-cover opacity-85"
+                className="h-full w-full object-cover object-top opacity-90"
               />
             </div>
             <div className="md:col-span-8 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

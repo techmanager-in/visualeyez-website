@@ -1238,9 +1238,9 @@ export function ActivityThumbnail({ id }: { id: ActivityId }) {
   return (
     <div className="h-40 overflow-hidden bg-ve-surface">
       <img
-        src={IMAGES.sports}
+        src={IMAGES.sportsVision}
         alt="Sports vision and reaction challenge preview"
-        className="h-full w-full object-cover object-center scale-110"
+        className="h-full w-full object-cover object-top"
       />
     </div>
   );

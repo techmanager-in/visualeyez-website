@@ -87,10 +87,7 @@ export function TreatmentsPage({
       <section className="py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visiblePrograms.map((program) => {
-              const isSports =
-                program.id === 'strabismus-sports-syntonics' || program.id === 'sports-vision';
-              return (
+            {visiblePrograms.map((program) => (
                 <article
                   key={program.id}
                   className="group overflow-hidden rounded-2xl border border-ve-border bg-white ve-card-shadow flex flex-col justify-between hover:border-ve-blue transition-all"
@@ -105,9 +102,7 @@ export function TreatmentsPage({
                           src={program.image}
                           alt={program.imageAlt || program.title}
                           fallbackTitle={program.shortTitle}
-                          className={`h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300 ${
-                            isSports ? 'scale-[1.2]' : ''
-                          }`}
+                          className="h-full w-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
                         />
                       </div>
                     )}
@@ -162,8 +157,7 @@ export function TreatmentsPage({
                     </div>
                   </div>
                 </article>
-              );
-            })}
+            ))}
           </div>
 
           {/* Panel 3 Bottom Dark Navy Quiz CTA */}
