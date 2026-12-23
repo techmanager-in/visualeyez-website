@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -129,10 +129,29 @@ export function ReadingSimulator({
 
   const updateFromClientX = (clientX: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    if (!rect || rect.width <= 0) return;
     const pct = ((clientX - rect.left) / rect.width) * 100;
     setSplitPercent(Math.max(8, Math.min(92, Math.round(pct))));
   };
+
+  useEffect(() => {
+    const handleWindowPointerMove = (e: PointerEvent) => {
+      if (draggingRef.current) {
+        updateFromClientX(e.clientX);
+      }
+    };
+    const handleWindowPointerUp = () => {
+      draggingRef.current = false;
+    };
+    window.addEventListener('pointermove', handleWindowPointerMove);
+    window.addEventListener('pointerup', handleWindowPointerUp);
+    window.addEventListener('pointercancel', handleWindowPointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('pointerup', handleWindowPointerUp);
+      window.removeEventListener('pointercancel', handleWindowPointerUp);
+    };
+  }, []);
 
   const renderDistortedLines = () => {
     return SAMPLE_LINES.map((line, i) => {
@@ -220,23 +239,36 @@ export function ReadingSimulator({
       {/* Draggable Split Comparison Viewport */}
       <div
         ref={stageRef}
+        onDragStart={(e) => e.preventDefault()}
         onPointerDown={(e) => {
           draggingRef.current = true;
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // Ignore if pointer capture is unsupported
+          }
           updateFromClientX(e.clientX);
         }}
         onPointerMove={(e) => {
           if (draggingRef.current) updateFromClientX(e.clientX);
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
+          draggingRef.current = false;
+          try {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+          } catch {
+            // Ignore
+          }
+        }}
+        onPointerCancel={() => {
           draggingRef.current = false;
         }}
-        onPointerLeave={() => {
-          draggingRef.current = false;
-        }}
-        className="relative overflow-hidden rounded-xl border border-ve-border bg-ve-ivory select-none touch-none min-h-[240px] sm:min-h-[230px]"
+        className="relative overflow-hidden rounded-xl border border-ve-border bg-ve-ivory select-none touch-none cursor-ew-resize min-h-[240px] sm:min-h-[230px]"
       >
         {/* Right Layer (Distorted Patient View) */}
-        <div className="p-5 sm:p-8 space-y-3 text-sm sm:text-base leading-relaxed">
+        <div className="pointer-events-none p-5 sm:p-8 space-y-3 text-sm sm:text-base leading-relaxed">
           <div className="flex justify-end">
             <span className="rounded-full bg-ve-magenta-soft border border-ve-magenta/30 px-3 py-0.5 text-[11px] font-bold text-ve-magenta">
               Simulated: {activeMode.label}
@@ -247,7 +279,7 @@ export function ReadingSimulator({
 
         {/* Left Layer (Clear "Your View", clipped to splitPercent) */}
         <div
-          className="absolute inset-0 bg-white p-5 sm:p-8 space-y-3 text-sm sm:text-base leading-relaxed"
+          className="pointer-events-none absolute inset-0 bg-white p-5 sm:p-8 space-y-3 text-sm sm:text-base leading-relaxed"
           style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
         >
           <div className="flex justify-start">
@@ -266,12 +298,26 @@ export function ReadingSimulator({
 
         {/* Divider Line & Grab Handle */}
         <div
-          aria-hidden="true"
+          role="slider"
+          tabIndex={0}
+          aria-label="Drag reading comparison divider"
+          aria-valuemin={8}
+          aria-valuemax={92}
+          aria-valuenow={splitPercent}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              setSplitPercent((s) => Math.max(8, s - 4));
+            } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              setSplitPercent((s) => Math.min(92, s + 4));
+            }
+          }}
           style={{ left: `${splitPercent}%` }}
-          className="pointer-events-none absolute inset-y-0 -translate-x-1/2 flex flex-col items-center justify-center"
+          className="absolute inset-y-0 -translate-x-1/2 flex flex-col items-center justify-center focus:outline-none group"
         >
           <div className="h-full w-0.5 bg-ve-blue-dark shadow-sm" />
-          <div className="absolute flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-ve-blue-dark text-white shadow-md">
+          <div className="absolute flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-ve-blue-dark text-white shadow-md group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-ve-blue transition-transform">
             <MoveHorizontal className="h-4 w-4" />
           </div>
         </div>

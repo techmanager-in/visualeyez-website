@@ -225,7 +225,7 @@ export function UnderstandYourVisionPage({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl border border-ve-border bg-white p-6 sm:p-10 ve-card-shadow">
               <div className="lg:col-span-5 flex flex-col items-center space-y-4">
                 <div
-                  className="relative flex h-56 w-56 items-center justify-center rounded-full border-4 border-ve-blue-soft bg-gradient-to-br from-white to-ve-blue-soft shadow-inner transition-transform duration-200"
+                  className="relative flex h-56 w-56 items-center justify-center rounded-full border-4 border-ve-blue-soft bg-gradient-to-br from-white to-ve-blue-soft shadow-inner transition-transform duration-75"
                   style={{ transform: `perspective(600px) rotateY(${eyeAngle}deg)` }}
                 >
                   <div className="h-28 w-28 rounded-full border-4 border-ve-blue bg-sky-200/70 flex items-center justify-center">

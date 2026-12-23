@@ -641,78 +641,212 @@ export function BlurComparisonActivity() {
   const [dioptre, setDioptre] = useState(-2.5);
   const [split, setSplit] = useState(50);
   const [astig, setAstig] = useState(false);
+  const [viewMode, setViewMode] = useState<'scenic' | 'classroom'>('scenic');
+  const stageRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
 
   const blurPx = Math.abs(dioptre) * 0.95;
 
+  const updateSplitFromClientX = (clientX: number) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setSplit(Math.max(5, Math.min(95, Math.round(pct))));
+  };
+
+  useEffect(() => {
+    const handleWindowPointerMove = (e: PointerEvent) => {
+      if (draggingRef.current) {
+        updateSplitFromClientX(e.clientX);
+      }
+    };
+    const handleWindowPointerUp = () => {
+      draggingRef.current = false;
+    };
+    window.addEventListener('pointermove', handleWindowPointerMove);
+    window.addEventListener('pointerup', handleWindowPointerUp);
+    window.addEventListener('pointercancel', handleWindowPointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('pointerup', handleWindowPointerUp);
+      window.removeEventListener('pointercancel', handleWindowPointerUp);
+    };
+  }, []);
+
+  const renderSceneContent = (blurred: boolean) => {
+    const blurStyle = blurred
+      ? {
+          filter: `blur(${blurPx.toFixed(1)}px)`,
+          transform: astig ? 'scaleX(1.03) skewX(1.2deg)' : 'none',
+        }
+      : undefined;
+
+    if (viewMode === 'classroom') {
+      return (
+        <div
+          className="h-full w-full bg-gradient-to-br from-[#0f2f24] via-[#133b2d] to-[#0b251c] p-6 sm:p-10 flex flex-col justify-center items-center text-center text-white select-none"
+          style={blurStyle}
+        >
+          <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-emerald-200/80 font-semibold">
+            Classroom Board · 4 Metres Distance
+          </p>
+          <p className="mt-2 font-display text-2xl sm:text-4xl font-extrabold tracking-wide text-white">
+            7 × 8 = 56 &nbsp;|&nbsp; 3/4 + 1/8 = 7/8
+          </p>
+          <p className="mt-2 text-xs sm:text-sm text-emerald-100/90 max-w-md">
+            Chapter 5: Light Refraction · Notice how sharp fractions and small diagrams soften with rising minus power.
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <img
+        src={IMAGES.cardBlurScenic}
+        alt={
+          blurred
+            ? 'Blurred scenic mountain lake distance view simulation'
+            : 'Clear 6/6 mountain lake reference view'
+        }
+        draggable={false}
+        onDragStart={(e) => e.preventDefault()}
+        className="h-full w-full object-cover select-none pointer-events-none"
+        style={blurStyle}
+      />
+    );
+  };
+
   return (
     <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-2xl border border-ve-border min-h-[230px] select-none bg-ve-navy">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-full border border-ve-border bg-ve-surface p-1">
+          {(
+            [
+              { id: 'scenic', label: 'Scenic Distance View' },
+              { id: 'classroom', label: 'Classroom Board View' },
+            ] as const
+          ).map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              onClick={() => setViewMode(v.id)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                viewMode === v.id
+                  ? 'bg-ve-navy text-white'
+                  : 'text-ve-ink hover:text-ve-blue-dark'
+              }`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-medium text-ve-ink-muted">
+          Drag the divider handle across the image or use the sliders below
+        </span>
+      </div>
+
+      <div
+        ref={stageRef}
+        onPointerDown={(e) => {
+          draggingRef.current = true;
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // Ignore if pointer capture is unsupported
+          }
+          updateSplitFromClientX(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (draggingRef.current) {
+            updateSplitFromClientX(e.clientX);
+          }
+        }}
+        onPointerUp={(e) => {
+          draggingRef.current = false;
+          try {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+          } catch {
+            // Ignore
+          }
+        }}
+        onPointerCancel={() => {
+          draggingRef.current = false;
+        }}
+        className="relative overflow-hidden rounded-2xl border border-ve-border h-60 sm:h-72 select-none touch-none cursor-ew-resize bg-ve-navy"
+      >
         {/* Right: Blurred View */}
-        <div className="relative h-60 sm:h-72 w-full overflow-hidden">
-          <img
-            src={IMAGES.cardBlurScenic}
-            alt="Blurred scenic mountain lake distance view simulation"
-            className="h-full w-full object-cover"
-            style={{
-              filter: `blur(${blurPx.toFixed(1)}px)`,
-              transform: astig ? 'scaleX(1.03) skewX(1.2deg)' : 'none',
-            }}
-          />
-          <span className="absolute top-3 right-3 rounded-full bg-ve-navy/85 px-3 py-1 text-[11px] font-bold text-white">
+        <div className="relative h-full w-full overflow-hidden">
+          {renderSceneContent(true)}
+          <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-ve-navy/85 px-3 py-1 text-[11px] font-bold text-white">
             Simulated {dioptre.toFixed(2)} D
           </span>
         </div>
 
         {/* Left: Clear 6/6 View */}
         <div
-          className="absolute inset-0 h-60 sm:h-72 overflow-hidden"
+          className="pointer-events-none absolute inset-0 h-full overflow-hidden"
           style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
         >
-          <img
-            src={IMAGES.cardBlurScenic}
-            alt="Clear 6/6 mountain lake reference view"
-            className="h-full w-full object-cover"
-          />
-          <span className="absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-ve-navy">
+          {renderSceneContent(false)}
+          <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-ve-navy shadow-xs">
             Clear 6/6 Vision
           </span>
         </div>
 
         {/* Divider Handle */}
         <div
-          aria-hidden="true"
+          role="slider"
+          tabIndex={0}
+          aria-label="Drag split comparison divider"
+          aria-valuemin={5}
+          aria-valuemax={95}
+          aria-valuenow={split}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              setSplit((s) => Math.max(5, s - 5));
+            } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              setSplit((s) => Math.min(95, s + 5));
+            }
+          }}
           style={{ left: `${split}%` }}
-          className="pointer-events-none absolute inset-y-0 -translate-x-1/2 flex items-center justify-center"
+          className="absolute inset-y-0 -translate-x-1/2 flex items-center justify-center focus:outline-none group"
         >
           <div className="h-full w-0.5 bg-white shadow" />
-          <div className="absolute flex h-9 w-9 items-center justify-center rounded-full bg-ve-navy text-white border-2 border-white shadow">
+          <div className="absolute flex h-10 w-10 items-center justify-center rounded-full bg-ve-navy text-white border-2 border-white shadow-md group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-ve-blue transition-transform">
             <MoveHorizontal className="h-4 w-4" />
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        <label className="md:col-span-4 space-y-1 text-xs">
+        <div className="md:col-span-4 space-y-1.5 text-xs">
           <div className="flex justify-between font-semibold">
-            <span>Split Comparison</span>
+            <label htmlFor="blur-split-range">Split Comparison</label>
             <span className="text-ve-blue-dark tabular-nums">{split}%</span>
           </div>
           <input
+            id="blur-split-range"
             type="range"
-            min={10}
-            max={90}
+            min={5}
+            max={95}
+            step={1}
             value={split}
             onChange={(e) => setSplit(Number(e.target.value))}
             className="w-full accent-[#0b2545] cursor-pointer"
           />
-        </label>
+        </div>
 
-        <label className="md:col-span-4 space-y-1 text-xs">
+        <div className="md:col-span-4 space-y-1.5 text-xs">
           <div className="flex justify-between font-semibold">
-            <span>Myopia Power</span>
+            <label htmlFor="blur-dioptre-range">Myopia Power</label>
             <span className="text-ve-blue-dark tabular-nums">{dioptre.toFixed(2)} D</span>
           </div>
           <input
+            id="blur-dioptre-range"
             type="range"
             min={-6}
             max={0}
@@ -721,7 +855,7 @@ export function BlurComparisonActivity() {
             onChange={(e) => setDioptre(Number(e.target.value))}
             className="w-full accent-[#0075ad] cursor-pointer"
           />
-        </label>
+        </div>
 
         <label className="md:col-span-4 flex items-center gap-2 rounded-xl border border-ve-border bg-ve-surface px-3.5 py-2.5 text-xs font-semibold text-ve-ink cursor-pointer">
           <input
