@@ -37,6 +37,8 @@ import {
   SmoothAccordion,
 } from '../components/ui/kokonut/MotionPrimitives';
 import { VisualEyezProgramDeck } from '../components/VisualEyezCreativeShowcases';
+import { SnellenGiftBadge } from '../components/ChristmasVisualAssets';
+import type { SnellenGiftLetter } from '../components/ChristmasThemeOverlay';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute) => void;
@@ -44,6 +46,10 @@ interface HomePageProps {
   onBookWithClinic: (clinicId: string) => void;
   onOpenCallback: (context: string) => void;
   onLaunchPlaygroundActivity: (activityId: ActivityId) => void;
+  christmasMode?: boolean;
+  foundSnellenLetters?: SnellenGiftLetter[];
+  onFindSnellenLetter?: (letter: SnellenGiftLetter) => void;
+  onOpenCertificate?: () => void;
 }
 
 const SPECIALIZATIONS = [
@@ -91,6 +97,10 @@ export function HomePage({
   onBookWithClinic,
   onOpenCallback,
   onLaunchPlaygroundActivity,
+  christmasMode = false,
+  foundSnellenLetters = [],
+  onFindSnellenLetter,
+  onOpenCertificate,
 }: HomePageProps) {
   const [activeTriageId, setActiveTriageId] = useState(TRIAGE_SCENARIOS[0].id);
   const [selectedClinicId, setSelectedClinicId] = useState<string>('noida');
@@ -141,6 +151,42 @@ export function HomePage({
                   <span>Learn More</span>
                 </button>
               </div>
+
+              {christmasMode && onFindSnellenLetter && (
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-amber-300/80 bg-white/95 px-3.5 py-2 text-xs shadow-xs">
+                  <span className="font-bold text-ve-navy">
+                    Santa’s Gift Hunt ({foundSnellenLetters.length}/3):
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {(['E', 'F', 'P'] as const).map((ltr) => {
+                      const found = foundSnellenLetters.includes(ltr);
+                      return (
+                        <span
+                          key={ltr}
+                          className={`inline-flex h-5 w-5 items-center justify-center rounded-md font-mono text-[11px] font-extrabold ${
+                            found
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                              : 'bg-slate-100 text-slate-400 border border-slate-200'
+                          }`}
+                        >
+                          {ltr}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  {foundSnellenLetters.length === 3 && onOpenCertificate ? (
+                    <button
+                      type="button"
+                      onClick={onOpenCertificate}
+                      className="rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-amber-600 cursor-pointer"
+                    >
+                      Claim Certificate →
+                    </button>
+                  ) : (
+                    <span className="text-ve-ink-muted">Spot 3 hidden letters on this page!</span>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-6">
@@ -155,10 +201,18 @@ export function HomePage({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ve-navy/80 via-ve-navy/10 to-transparent"
                 />
-                <div className="absolute bottom-0 inset-x-0 p-5 text-white">
+                <div className="absolute bottom-0 inset-x-0 p-5 flex items-end justify-between gap-2 text-white">
                   <p className="text-xs sm:text-sm font-semibold text-sky-300">
                     Dr. Rajeev Prasad · MC.Optom · FLVPEI
                   </p>
+                  {christmasMode && onFindSnellenLetter && (
+                    <SnellenGiftBadge
+                      letter="E"
+                      found={foundSnellenLetters.includes('E')}
+                      onFind={(ltr) => onFindSnellenLetter(ltr)}
+                      accentColor="#dc2626"
+                    />
+                  )}
                 </div>
               </div>
             </div>
@@ -245,7 +299,17 @@ export function HomePage({
           </div>
 
           {/* 4. Panel 1 — Bottom Assessment Banner */}
-          <div className="overflow-hidden rounded-2xl border border-ve-border bg-ve-navy text-white ve-card-shadow grid grid-cols-1 md:grid-cols-12 items-center">
+          <div className="relative overflow-hidden rounded-2xl border border-ve-border bg-ve-navy text-white ve-card-shadow grid grid-cols-1 md:grid-cols-12 items-center">
+            {christmasMode && onFindSnellenLetter && (
+              <div className="absolute top-3 right-3 z-10">
+                <SnellenGiftBadge
+                  letter="F"
+                  found={foundSnellenLetters.includes('F')}
+                  onFind={(ltr) => onFindSnellenLetter(ltr)}
+                  accentColor="#0075ad"
+                />
+              </div>
+            )}
             <div className="md:col-span-4 h-36 md:h-full overflow-hidden">
               <ResilientImage
                 src={IMAGES.sportsVision}
@@ -368,7 +432,17 @@ export function HomePage({
       {/* 6. Clinical Leadership Spotlight (Dr. Rajeev Prasad) */}
       <section className="py-12 bg-ve-surface border-b border-ve-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-ve-border bg-white p-6 sm:p-8 ve-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="relative rounded-3xl border border-ve-border bg-white p-6 sm:p-8 ve-card-shadow grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {christmasMode && onFindSnellenLetter && (
+              <div className="absolute top-4 right-4 z-10">
+                <SnellenGiftBadge
+                  letter="P"
+                  found={foundSnellenLetters.includes('P')}
+                  onFind={(ltr) => onFindSnellenLetter(ltr)}
+                  accentColor="#12a150"
+                />
+              </div>
+            )}
             <div className="lg:col-span-4">
               <div className="overflow-hidden rounded-2xl border border-ve-border bg-ve-blue-soft/40 aspect-[4/4] max-h-[340px] mx-auto">
                 <ResilientImage

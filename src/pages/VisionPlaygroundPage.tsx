@@ -14,10 +14,14 @@ import {
   ReactionChallengeActivity,
 } from '../components/VisionPlaygroundActivities';
 import { ResilientImage, ShimmerButton } from '../components/ui/kokonut/MotionPrimitives';
+import { SantaHatAccent } from '../components/ChristmasVisualAssets';
 
 interface VisionPlaygroundPageProps {
   onNavigate: (route: PageRoute) => void;
   initialActivityId?: ActivityId;
+  christmasMode?: boolean;
+  showSantaHat?: boolean;
+  onToggleSantaHat?: () => void;
 }
 
 const CATEGORY_TABS: { id: ActivityCategory; label: string }[] = [
@@ -32,6 +36,9 @@ const CATEGORY_TABS: { id: ActivityCategory; label: string }[] = [
 export function VisionPlaygroundPage({
   onNavigate,
   initialActivityId,
+  christmasMode = false,
+  showSantaHat = true,
+  onToggleSantaHat,
 }: VisionPlaygroundPageProps) {
   const [category, setCategory] = useState<ActivityCategory>('all');
   const [activeActivityId, setActiveActivityId] = useState<ActivityId | null>(
@@ -95,16 +102,35 @@ export function VisionPlaygroundPage({
               </div>
             </div>
 
-            {/* Studio 3D Eyeglasses & Optical Prism Visual */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="overflow-hidden rounded-3xl border border-ve-border bg-white ve-card-shadow ve-subtle-float w-full max-w-md">
-                <ResilientImage
-                  src={IMAGES.playgroundHero}
-                  alt="Modern optical eyeglasses and crystal lens prism illustration for Vision Playground"
-                  fallbackTitle="Test Your Visual Skills"
-                  className="h-60 sm:h-64 w-full object-cover"
-                />
+            {/* Studio 3D Eyeglasses & Optical Prism Visual (+ Removable Santa Hat Accent) */}
+            <div className="lg:col-span-5 flex flex-col items-center gap-2">
+              <div className="relative w-full max-w-md ve-subtle-float">
+                {christmasMode && showSantaHat && (
+                  <SantaHatAccent
+                    size="lg"
+                    removable
+                    onRemove={onToggleSantaHat}
+                    className="absolute -top-7 -right-3 rotate-12 z-20"
+                  />
+                )}
+                <div className="overflow-hidden rounded-3xl border border-ve-border bg-white ve-card-shadow">
+                  <ResilientImage
+                    src={IMAGES.playgroundHero}
+                    alt="Modern optical eyeglasses and crystal lens prism illustration for Vision Playground"
+                    fallbackTitle="Test Your Visual Skills"
+                    className="h-60 sm:h-64 w-full object-cover"
+                  />
+                </div>
               </div>
+              {christmasMode && !showSantaHat && onToggleSantaHat && (
+                <button
+                  type="button"
+                  onClick={onToggleSantaHat}
+                  className="text-[11px] font-semibold text-ve-blue-dark hover:underline cursor-pointer"
+                >
+                  + Restore Festive Santa Hat
+                </button>
+              )}
             </div>
           </div>
         </div>

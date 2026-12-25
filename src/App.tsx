@@ -2,6 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { GlobalOverlays } from './components/GlobalOverlays';
+import {
+  ChristmasThemeOverlay,
+  SnellenGiftLetter,
+} from './components/ChristmasThemeOverlay';
+import { WinterSightCertificateCard } from './components/ChristmasVisualAssets';
 import { TreatmentDetailModal } from './components/TreatmentDetailModal';
 import { ActivityId } from './components/VisionPlaygroundActivities';
 import { HomePage } from './pages/HomePage';
@@ -87,6 +92,35 @@ export default function App() {
       return false;
     }
   });
+  const [christmasMode, setChristmasMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('ve_christmas_mode');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [showSantaHat, setShowSantaHat] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('ve_santa_hat');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [foundSnellenLetters, setFoundSnellenLetters] = useState<SnellenGiftLetter[]>(() => {
+    try {
+      const raw = localStorage.getItem('ve_christmas_hunt');
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((x): x is SnellenGiftLetter => x === 'E' || x === 'F' || x === 'P')
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [certificateOpen, setCertificateOpen] = useState(false);
   const [selectedProgramModal, setSelectedProgramModal] =
     useState<TreatmentProgram | null>(null);
   const [bookingClinicId, setBookingClinicId] = useState<string>('noida');
@@ -116,6 +150,40 @@ export default function App() {
       // ignore storage errors
     }
   }, [easyReading]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ve_christmas_mode', String(christmasMode));
+    } catch {
+      // ignore storage errors
+    }
+  }, [christmasMode]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ve_santa_hat', String(showSantaHat));
+    } catch {
+      // ignore storage errors
+    }
+  }, [showSantaHat]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ve_christmas_hunt', JSON.stringify(foundSnellenLetters));
+    } catch {
+      // ignore storage errors
+    }
+  }, [foundSnellenLetters]);
+
+  const handleFindSnellenLetter = (letter: SnellenGiftLetter) => {
+    setFoundSnellenLetters((prev) => {
+      const next = prev.includes(letter) ? prev : [...prev, letter];
+      if (next.length === 3) {
+        window.setTimeout(() => setCertificateOpen(true), 220);
+      }
+      return next;
+    });
+  };
 
   const navigate = (nextRoute: PageRoute) => {
     if (nextRoute !== '/vision-playground') {
@@ -170,7 +238,29 @@ export default function App() {
         onNavigate={navigate}
         easyReading={easyReading}
         onToggleEasyReading={() => setEasyReading((prev) => !prev)}
+        christmasMode={christmasMode}
+        onToggleChristmasMode={() => setChristmasMode((prev) => !prev)}
+        showSantaHat={showSantaHat}
       />
+
+      <ChristmasThemeOverlay
+        enabled={christmasMode}
+        easyReading={easyReading}
+        foundLetters={foundSnellenLetters}
+        onOpenCertificate={() => setCertificateOpen(true)}
+        onNavigate={navigate}
+      />
+
+      {certificateOpen && (
+        <WinterSightCertificateCard
+          onClose={() => setCertificateOpen(false)}
+          onResetHunt={() => {
+            setFoundSnellenLetters([]);
+            setCertificateOpen(false);
+          }}
+          onExplorePlayground={() => navigate('/vision-playground')}
+        />
+      )}
 
       <main className="flex-1">
         {route === '/' && (
@@ -180,6 +270,10 @@ export default function App() {
             onBookWithClinic={handleBookWithClinic}
             onOpenCallback={handleOpenCallback}
             onLaunchPlaygroundActivity={handleLaunchPlaygroundActivity}
+            christmasMode={christmasMode && !easyReading}
+            foundSnellenLetters={foundSnellenLetters}
+            onFindSnellenLetter={handleFindSnellenLetter}
+            onOpenCertificate={() => setCertificateOpen(true)}
           />
         )}
 
@@ -188,6 +282,9 @@ export default function App() {
             key={playgroundActivityId || 'default'}
             onNavigate={navigate}
             initialActivityId={playgroundActivityId}
+            christmasMode={christmasMode && !easyReading}
+            showSantaHat={showSantaHat}
+            onToggleSantaHat={() => setShowSantaHat((prev) => !prev)}
           />
         )}
 

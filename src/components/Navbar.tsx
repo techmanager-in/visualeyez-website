@@ -4,6 +4,7 @@ import {
   Menu,
   MessageCircle,
   Phone,
+  Snowflake,
   X,
 } from 'lucide-react';
 import {
@@ -13,12 +14,16 @@ import {
   PRIMARY_PHONE,
 } from '../data/visualEyezData';
 import { ResilientImage, ShimmerButton } from './ui/kokonut/MotionPrimitives';
+import { SantaHatAccent } from './ChristmasVisualAssets';
 
 interface NavbarProps {
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute) => void;
   easyReading: boolean;
   onToggleEasyReading: () => void;
+  christmasMode: boolean;
+  onToggleChristmasMode: () => void;
+  showSantaHat: boolean;
 }
 
 type DropdownKey = 'about' | 'services' | 'playground' | 'understand' | null;
@@ -28,6 +33,9 @@ export function Navbar({
   onNavigate,
   easyReading,
   onToggleEasyReading,
+  christmasMode,
+  onToggleChristmasMode,
+  showSantaHat,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
@@ -65,7 +73,7 @@ export function Navbar({
 
   return (
     <header ref={navRef} className="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-xs">
-      <div className="mx-auto flex h-18 sm:h-20 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 sm:h-20 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
         {/* Brand Logo */}
         <a
           href="/"
@@ -74,8 +82,14 @@ export function Navbar({
             handleNav('/');
           }}
           aria-label="Visual Eyez India Home"
-          className="inline-flex items-center shrink-0 py-1 focus-visible:outline-2 focus-visible:outline-ve-blue rounded"
+          className="relative inline-flex items-center shrink-0 py-1 focus-visible:outline-2 focus-visible:outline-ve-blue rounded"
         >
+          {christmasMode && !easyReading && showSantaHat && (
+            <SantaHatAccent
+              size="sm"
+              className="pointer-events-none absolute -top-2.5 -left-2 -rotate-12 z-10"
+            />
+          )}
           <ResilientImage
             src={IMAGES.logoLightBg}
             alt="Visual Eyez India — Complete Vision & Eye Care Solutions"
@@ -85,11 +99,11 @@ export function Navbar({
         </a>
 
         {/* Desktop Nav Matching New 6-Panel Architecture */}
-        <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-1">
+        <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-0.5">
           <button
             type="button"
             onClick={() => handleNav('/')}
-            className={`whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer ${
+            className={`whitespace-nowrap shrink-0 rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
               currentRoute === '/'
                 ? 'bg-ve-blue-soft text-ve-navy'
                 : 'text-ve-ink hover:bg-ve-surface'
@@ -104,7 +118,7 @@ export function Navbar({
               type="button"
               aria-expanded={openDropdown === 'about'}
               onClick={() => toggleMenu('about')}
-              className={`whitespace-nowrap inline-flex items-center gap-1 rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer ${
+              className={`whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
                 ['/about', '/doctors', '/awards', '/academiccontributions'].includes(currentRoute)
                   ? 'bg-ve-blue-soft text-ve-navy'
                   : 'text-ve-ink hover:bg-ve-surface'
@@ -142,7 +156,7 @@ export function Navbar({
               type="button"
               aria-expanded={openDropdown === 'services'}
               onClick={() => toggleMenu('services')}
-              className={`whitespace-nowrap inline-flex items-center gap-1 rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer ${
+              className={`whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
                 currentRoute.startsWith('/treatments') ||
                 ['/evaluation', '/symptoms', '/clinical-outcomes', '/vision-therapy-cost'].includes(currentRoute)
                   ? 'bg-ve-blue-soft text-ve-navy'
@@ -207,7 +221,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleNav('/vision-playground')}
-            className={`whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer ${
+            className={`whitespace-nowrap shrink-0 rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
               currentRoute === '/vision-playground'
                 ? 'bg-ve-blue-soft text-ve-navy'
                 : 'text-ve-ink hover:bg-ve-surface'
@@ -222,7 +236,7 @@ export function Navbar({
               type="button"
               aria-expanded={openDropdown === 'understand'}
               onClick={() => toggleMenu('understand')}
-              className={`whitespace-nowrap inline-flex items-center gap-1 rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer ${
+              className={`whitespace-nowrap inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
                 [
                   '/understand-your-vision',
                   '/symptom-check',
@@ -268,7 +282,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleNav('/contact')}
-            className={`whitespace-nowrap shrink-0 rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors cursor-pointer ${
+            className={`whitespace-nowrap shrink-0 rounded-full px-2.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
               currentRoute === '/contact' || currentRoute === '/locations'
                 ? 'bg-ve-blue-soft text-ve-navy'
                 : 'text-ve-ink hover:bg-ve-surface'
@@ -280,6 +294,20 @@ export function Navbar({
 
         {/* Right Controls */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            aria-pressed={christmasMode}
+            title={christmasMode ? 'Turn off Christmas Snow & Santa Theme' : 'Turn on Christmas Snow & Santa Theme'}
+            onClick={onToggleChristmasMode}
+            className={`inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border text-xs transition-colors cursor-pointer ${
+              christmasMode && !easyReading
+                ? 'border-sky-300 bg-sky-50 text-sky-600 shadow-xs'
+                : 'border-ve-border bg-ve-surface text-slate-400 hover:border-ve-blue hover:text-ve-blue-dark'
+            }`}
+          >
+            <Snowflake className={`h-4 w-4 ${christmasMode && !easyReading ? 'animate-[spin_10s_linear_infinite]' : ''}`} />
+          </button>
+
           <button
             type="button"
             aria-pressed={easyReading}
@@ -298,7 +326,7 @@ export function Navbar({
             <ShimmerButton
               variant="primary"
               onClick={() => handleNav('/appointment')}
-              className="rounded-full px-4 py-2 text-xs xl:text-[13.5px]"
+              className="rounded-full px-3.5 py-2 text-xs xl:text-[13px]"
             >
               Book Appointment →
             </ShimmerButton>
@@ -316,8 +344,15 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Subtle Visual Eyez Logo Spectrum Stripe */}
-      <div aria-hidden="true" className="h-[2.5px] w-full ve-logo-lining" />
+      {/* Subtle Visual Eyez Logo Spectrum Stripe (+ subtle festive twinkle in Christmas mode) */}
+      <div
+        aria-hidden="true"
+        className={`relative h-[2.5px] w-full ${
+          christmasMode && !easyReading
+            ? 'bg-gradient-to-r from-red-600 via-emerald-500 via-amber-400 to-sky-500'
+            : 've-logo-lining'
+        }`}
+      />
 
       {/* Mobile Drawer */}
       {mobileOpen && (

@@ -4,10 +4,12 @@ import {
   Eye,
   MoveHorizontal,
   RotateCcw,
+  Snowflake,
   Sparkles,
   Timer,
 } from 'lucide-react';
 import { IMAGES, PageRoute } from '../data/visualEyezData';
+import { SnowflakeReflexChallenge } from './SnowflakeReflexChallenge';
 
 export type ActivityId =
   | 'colour-vision'
@@ -41,8 +43,8 @@ export const PLAYGROUND_ACTIVITIES: ActivityMeta[] = [
     category: 'colour',
     categoryLabel: 'Colour Vision',
     title: 'Colour Vision Challenge',
-    shortDescription: 'Decode dotted Ishihara-style colour plates to explore red-green cone sensitivity.',
-    duration: '5 Plates · 1 Min',
+    shortDescription: 'Decode dotted Ishihara-style colour plates including a festive Christmas Ornament plate.',
+    duration: '6 Plates · 1 Min',
     clinicalInsight: 'Evaluates how L, M, and S retinal cone receptors distinguish subtle chromatic contrast.',
   },
   {
@@ -102,6 +104,8 @@ interface PlateSpec {
   fgColors: string[];
   bgColors: string[];
   note: string;
+  shape?: 'ornament';
+  badge?: string;
 }
 
 const ISHIHARA_PLATES: PlateSpec[] = [
@@ -140,9 +144,18 @@ const ISHIHARA_PLATES: PlateSpec[] = [
     bgColors: ['#cc6e47', '#dc8258', '#ba5d39', '#e69b74'],
     note: 'Subtle saturation test; red-green deficiency often perceives 21 or struggles to separate edges.',
   },
+  {
+    number: 'Ornament',
+    shape: 'ornament',
+    badge: 'Holiday Bonus Plate · Red-Green',
+    choices: ['Ornament', 'Star', 'Tree', 'Unsure'],
+    fgColors: ['#d94638', '#ea5b47', '#c2372a'],
+    bgColors: ['#569463', '#6dad77', '#467e51', '#88bf8d'],
+    note: 'Festive Christmas Ornament shape hidden inside pine-green dots—tests classic holiday red-green cone discrimination.',
+  },
 ];
 
-function drawDigitMask(digitText: string, size: number): Uint8ClampedArray {
+function drawPlateMask(plate: PlateSpec, size: number): Uint8ClampedArray {
   const off = document.createElement('canvas');
   off.width = size;
   off.height = size;
@@ -150,10 +163,33 @@ function drawDigitMask(digitText: string, size: number): Uint8ClampedArray {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, size, size);
   ctx.fillStyle = '#fff';
-  ctx.font = `800 ${Math.round(size * (digitText.length > 1 ? 0.48 : 0.56))}px "Plus Jakarta Sans", sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(digitText, size / 2, size / 2 + 4);
+
+  if (plate.shape === 'ornament') {
+    const cx = size / 2;
+    const cy = size * 0.56;
+    const r = size * 0.255;
+
+    // Hanging loop ring
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = size * 0.032;
+    ctx.beginPath();
+    ctx.arc(cx, size * 0.175, size * 0.052, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Ornament crown cap
+    ctx.fillRect(cx - size * 0.075, size * 0.22, size * 0.15, size * 0.085);
+
+    // Classic round Christmas bauble body
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.font = `800 ${Math.round(size * (plate.number.length > 1 ? 0.48 : 0.56))}px "Plus Jakarta Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(plate.number, size / 2, size / 2 + 4);
+  }
+
   return ctx.getImageData(0, 0, size, size).data;
 }
 
@@ -170,7 +206,7 @@ function IshiharaCanvas({ plate, seed }: { plate: PlateSpec; seed: number }) {
     if (!ctx) return;
 
     ctx.clearRect(0, 0, size, size);
-    const mask = drawDigitMask(plate.number, size);
+    const mask = drawPlateMask(plate, size);
 
     // Deterministic pseudo-random generator
     let s = (seed + 1) * 9301 + 49297;
@@ -226,16 +262,18 @@ function IshiharaCanvas({ plate, seed }: { plate: PlateSpec; seed: number }) {
 
 export function ColourVisionActivity({ onNavigate }: { onNavigate: (r: PageRoute) => void }) {
   const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
 
   const finished = idx >= ISHIHARA_PLATES.length;
-  const score = answers.filter((a, i) => a === ISHIHARA_PLATES[i]?.number).length;
+  const answeredIndices = Object.keys(answers).map(Number);
+  const totalAttempted = answeredIndices.length;
+  const score = answeredIndices.filter((i) => answers[i] === ISHIHARA_PLATES[i]?.number).length;
 
   const choose = (choice: string) => {
     const plate = ISHIHARA_PLATES[idx];
     const correct = choice === plate.number;
-    setAnswers((prev) => [...prev, choice]);
+    setAnswers((prev) => ({ ...prev, [idx]: choice }));
     setLastFeedback(
       correct
         ? `Correct (${plate.number}). ${plate.note}`
@@ -246,17 +284,18 @@ export function ColourVisionActivity({ onNavigate }: { onNavigate: (r: PageRoute
 
   const reset = () => {
     setIdx(0);
-    setAnswers([]);
+    setAnswers({});
     setLastFeedback(null);
   };
 
   if (finished) {
+    const allCorrect = totalAttempted > 0 && score === totalAttempted;
     return (
       <div className="space-y-5">
         <div className="rounded-2xl border border-ve-border bg-ve-blue-soft/60 p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-2xl font-bold text-ve-ink">
-              Score: {score} / {ISHIHARA_PLATES.length} Plates Correct
+              Score: {score} / {totalAttempted || ISHIHARA_PLATES.length} Plates Correct
             </h3>
             <button
               type="button"
@@ -268,8 +307,8 @@ export function ColourVisionActivity({ onNavigate }: { onNavigate: (r: PageRoute
             </button>
           </div>
           <p className="text-sm text-ve-ink-muted leading-relaxed">
-            {score === ISHIHARA_PLATES.length
-              ? 'All 5 plates read accurately—consistent with normal red-green colour differentiation on this screen.'
+            {allCorrect
+              ? `All ${totalAttempted} ${totalAttempted === 1 ? 'plate' : 'plates'} read accurately—consistent with normal red-green colour differentiation on this screen.`
               : 'One or more plates were missed or uncertain. Screen brightness and night-shift filters can affect colour plates; for an official clinical Ishihara & Farnsworth D-15 test, visit Visual Eyez India.'}
           </p>
         </div>
@@ -304,11 +343,28 @@ export function ColourVisionActivity({ onNavigate }: { onNavigate: (r: PageRoute
 
       <div className="md:col-span-7 space-y-4">
         <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-ve-blue-dark">
-            Ishihara-Style Plate Challenge
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-ve-blue-dark">
+              {currentPlate.badge ?? 'Ishihara-Style Plate Challenge'}
+            </p>
+            {idx < ISHIHARA_PLATES.length - 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIdx(ISHIHARA_PLATES.length - 1);
+                  setLastFeedback(null);
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[11px] font-bold text-red-700 hover:bg-red-100 cursor-pointer"
+              >
+                <Snowflake className="h-3 w-3 text-red-600" />
+                <span>Try Holiday Ornament Plate</span>
+              </button>
+            )}
+          </div>
           <h3 className="font-display text-xl font-bold text-ve-ink">
-            Which number do you see inside the dotted circle?
+            {currentPlate.shape === 'ornament'
+              ? 'Which festive shape do you see inside the red-green dots?'
+              : 'Which number do you see inside the dotted circle?'}
           </h3>
           <p className="text-xs text-ve-ink-muted">
             View at normal arm’s length without night-light/amber screen filters turned on.
@@ -1010,6 +1066,7 @@ export function FocusShiftActivity() {
 /* ================================================================== */
 
 export function ReactionChallengeActivity({ onNavigate }: { onNavigate: (r: PageRoute) => void }) {
+  const [mode, setMode] = useState<'grid' | 'snowflakes'>('grid');
   const TOTAL_ROUNDS = 5;
   const [status, setStatus] = useState<'idle' | 'waiting' | 'active' | 'done'>('idle');
   const [targetCell, setTargetCell] = useState<number | null>(null);
@@ -1068,6 +1125,39 @@ export function ReactionChallengeActivity({ onNavigate }: { onNavigate: (r: Page
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ve-border pb-4">
+        <div className="inline-flex rounded-full border border-ve-border bg-ve-surface p-1">
+          <button
+            type="button"
+            onClick={() => setMode('grid')}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              mode === 'grid' ? 'bg-ve-navy text-white' : 'text-ve-ink hover:text-ve-blue-dark'
+            }`}
+          >
+            Standard Grid (5 Rounds)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('snowflakes')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              mode === 'snowflakes'
+                ? 'bg-ve-navy text-white'
+                : 'text-ve-blue-dark hover:bg-sky-50'
+            }`}
+          >
+            <Snowflake className="h-3.5 w-3.5 text-sky-400" />
+            <span>Catch Falling Snowflakes (15s)</span>
+          </button>
+        </div>
+        <span className="text-xs text-ve-ink-muted">
+          Peripheral reaction timing for Sports Vision
+        </span>
+      </div>
+
+      {mode === 'snowflakes' ? (
+        <SnowflakeReflexChallenge onNavigate={onNavigate} />
+      ) : (
+        <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-ve-blue-soft px-3 py-1 text-xs font-bold text-ve-blue-dark tabular-nums">
@@ -1157,6 +1247,8 @@ export function ReactionChallengeActivity({ onNavigate }: { onNavigate: (r: Page
             );
           })}
         </div>
+      )}
+        </>
       )}
     </div>
   );

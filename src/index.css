@@ -161,6 +161,138 @@ html.easy-reading *::after {
   animation: ve-float 5s ease-in-out infinite;
 }
 
+@keyframes ve-sleigh-glide {
+  0% {
+    transform: translate3d(-320px, 8px, 0) rotate(-1.5deg);
+  }
+  25% {
+    transform: translate3d(25vw, -8px, 0) rotate(1deg);
+  }
+  50% {
+    transform: translate3d(55vw, 10px, 0) rotate(-1deg);
+  }
+  75% {
+    transform: translate3d(82vw, -6px, 0) rotate(1.5deg);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 340px), 6px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes ve-santa-patrol {
+  0% {
+    transform: translate3d(-110px, 0, 0) scaleX(1);
+  }
+  47% {
+    transform: translate3d(calc(100vw + 20px), 0, 0) scaleX(1);
+  }
+  50% {
+    transform: translate3d(calc(100vw + 20px), 0, 0) scaleX(-1);
+  }
+  97% {
+    transform: translate3d(-110px, 0, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate3d(-110px, 0, 0) scaleX(1);
+  }
+}
+
+@keyframes ve-santa-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
+
+@keyframes ve-santa-step-l {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(8deg);
+  }
+}
+
+@keyframes ve-santa-step-r {
+  0%, 100% {
+    transform: translateY(-3px) rotate(8deg);
+  }
+  50% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+}
+
+@keyframes ve-santa-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes ve-reindeer-gallop {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-3.5px) rotate(2deg);
+  }
+}
+
+@keyframes ve-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.ve-sleigh-glide {
+  animation: ve-sleigh-glide 24s linear infinite;
+}
+
+.ve-santa-patrol {
+  animation: ve-santa-patrol 34s linear infinite;
+}
+
+.ve-santa-bob {
+  animation: ve-santa-bob 0.55s ease-in-out infinite;
+}
+
+.ve-santa-step-l {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: ve-santa-step-l 0.55s ease-in-out infinite;
+}
+
+.ve-santa-step-r {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: ve-santa-step-r 0.55s ease-in-out infinite;
+}
+
+.ve-santa-wave {
+  transform-box: fill-box;
+  transform-origin: 20% 80%;
+  animation: ve-santa-wave 0.9s ease-in-out infinite;
+}
+
+.ve-reindeer-gallop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ve-reindeer-gallop 0.65s ease-in-out infinite;
+}
+
+.ve-twinkle {
+  animation: ve-twinkle 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -168,6 +300,14 @@ html.easy-reading *::after {
   .kokonut-shimmer-sweep,
   .sim-moving-words,
   .ve-subtle-float,
+  .ve-sleigh-glide,
+  .ve-santa-patrol,
+  .ve-santa-bob,
+  .ve-santa-step-l,
+  .ve-santa-step-r,
+  .ve-santa-wave,
+  .ve-reindeer-gallop,
+  .ve-twinkle,
   .motion-reduce-none {
     animation: none !important;
     transition: none !important;
